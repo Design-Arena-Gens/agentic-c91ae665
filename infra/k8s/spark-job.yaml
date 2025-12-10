@@ -1,0 +1,22 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: spark-forecast-pipeline
+spec:
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: spark-job
+          image: ghcr.io/example/spark-pipeline:latest
+          env:
+            - name: KAFKA_BOOTSTRAP_SERVERS
+              value: kafka:9092
+            - name: KAFKA_ENERGY_TOPIC
+              value: energy.events
+            - name: MODEL_INFERENCE_TOPIC
+              value: model.inference
+            - name: MONGO_URI
+              value: mongodb://mongo:27017
+            - name: MONGO_DB
+              value: energy

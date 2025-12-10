@@ -1,0 +1,53 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: forecast-backend
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: forecast-backend
+  template:
+    metadata:
+      labels:
+        app: forecast-backend
+    spec:
+      containers:
+        - name: backend
+          image: ghcr.io/example/forecast-backend:latest
+          ports:
+            - containerPort: 8000
+          env:
+            - name: MONGO_DSN
+              valueFrom:
+                secretKeyRef:
+                  name: mongo-credentials
+                  key: dsn
+            - name: KAFKA_BOOTSTRAP_SERVERS
+              value: kafka:9092
+            - name: BLOCKCHAIN_RPC_URL
+              valueFrom:
+                secretKeyRef:
+                  name: blockchain
+                  key: rpc_url
+            - name: BLOCKCHAIN_PRIVATE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: blockchain
+                  key: private_key
+            - name: BLOCKCHAIN_CONTRACT_ADDRESS
+              valueFrom:
+                secretKeyRef:
+                  name: blockchain
+                  key: contract_address
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: forecast-backend
+spec:
+  selector:
+    app: forecast-backend
+  ports:
+    - port: 80
+      targetPort: 8000
